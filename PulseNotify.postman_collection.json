@@ -1,0 +1,615 @@
+{
+  "info": {
+    "name": "PulseNotify API",
+    "description": "Complete API collection for PulseNotify Flight Price Monitor & Alert System - 13 scenarios",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000/api",
+      "type": "string"
+    },
+    {
+      "key": "access_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "admin_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "user_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "alert_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Register User",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 201) {",
+              "    var jsonData = pm.response.json();",
+              "    pm.environment.set('access_token', jsonData.access);",
+              "    pm.environment.set('refresh_token', jsonData.refresh);",
+              "    console.log('✅ User registered and token saved');",
+              "}",
+              "",
+              "pm.test('Registration successful', function () {",
+              "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+              "    pm.expect(pm.response.json()).to.have.property('access');",
+              "    pm.expect(pm.response.json()).to.have.property('email');",
+              "    pm.expect(pm.response.json()).to.have.property('role').that.equals('user');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\": \"alice\", \"password\": \"securepass123\", \"email\": \"alice@example.com\"}"
+        },
+        "url": {
+          "raw": "{{base_url}}/auth/register/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "register",
+            ""
+          ]
+        }
+      },
+      "description": "Register a new user and get JWT tokens"
+    },
+    {
+      "name": "2. Login User",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "    var jsonData = pm.response.json();",
+              "    pm.environment.set('access_token', jsonData.access);",
+              "    console.log('✅ Login successful and token saved');",
+              "}",
+              "",
+              "pm.test('Login successful', function () {",
+              "    pm.expect(pm.response.code).to.equal(200);",
+              "    pm.expect(pm.response.json()).to.have.property('access');",
+              "    pm.expect(pm.response.json()).to.have.property('username');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\": \"alice\", \"password\": \"securepass123\"}"
+        },
+        "url": {
+          "raw": "{{base_url}}/auth/login/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "login",
+            ""
+          ]
+        }
+      },
+      "description": "Login and retrieve JWT access token"
+    },
+    {
+      "name": "3. Create Price Alert",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 201) {",
+              "    var jsonData = pm.response.json();",
+              "    pm.environment.set('alert_id', jsonData.id);",
+              "    console.log('✅ Alert created with ID: ' + jsonData.id);",
+              "}",
+              "",
+              "pm.test('Alert created successfully', function () {",
+              "    pm.expect(pm.response.code).to.equal(201);",
+              "    pm.expect(pm.response.json()).to.have.property('id');",
+              "    pm.expect(pm.response.json()).to.have.property('status').that.equals('active');",
+              "    pm.expect(pm.response.json()).to.have.property('origin').that.equals('DEL');",
+              "    pm.expect(pm.response.json()).to.have.property('destination').that.equals('BOM');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"origin\": \"DEL\", \"destination\": \"BOM\", \"threshold_price\": \"5000.00\"}"
+        },
+        "url": {
+          "raw": "{{base_url}}/alerts/create/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "alerts",
+            "create",
+            ""
+          ]
+        }
+      },
+      "description": "Create a new price alert for user (requires auth token)"
+    },
+    {
+      "name": "4. Create Multiple Alerts",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"origin\": \"BLR\", \"destination\": \"HYD\", \"threshold_price\": \"2000.00\"}"
+        },
+        "url": {
+          "raw": "{{base_url}}/alerts/create/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "alerts",
+            "create",
+            ""
+          ]
+        }
+      },
+      "description": "Create additional price alert for different route (BLR-HYD)"
+    },
+    {
+      "name": "5. List Your Alerts",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('List alerts successful', function () {",
+              "    pm.expect(pm.response.code).to.equal(200);",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.be.an('array');",
+              "    if (jsonData.length > 0) {",
+              "        pm.expect(jsonData[0]).to.have.property('id');",
+              "        pm.expect(jsonData[0]).to.have.property('status');",
+              "        console.log('✅ Alerts retrieved: ' + jsonData.length + ' alerts found');",
+              "    }",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/alerts/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "alerts",
+            ""
+          ]
+        }
+      },
+      "description": "Retrieve all alerts for the authenticated user"
+    },
+    {
+      "name": "6. Get Flight Price",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Price endpoint returns valid data', function () {",
+              "    pm.expect(pm.response.code).to.equal(200);",
+              "    pm.expect(pm.response.json()).to.have.property('route');",
+              "    pm.expect(pm.response.json()).to.have.property('price');",
+              "    var price = pm.response.json().price;",
+              "    pm.expect(price).to.be.a('number');",
+              "    pm.expect(price).to.be.above(2999).and.below(7001);",
+              "    console.log('✅ Flight price for DEL-BOM: ₹' + price);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/flights/price/?route=DEL-BOM",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "flights",
+            "price",
+            ""
+          ],
+          "query": [
+            {
+              "key": "route",
+              "value": "DEL-BOM"
+            }
+          ]
+        }
+      },
+      "description": "Get mock flight price for a specific route (no auth required)"
+    },
+    {
+      "name": "7. Deactivate Alert",
+      "event": [
+        {
+          "listen": "test",
+          "script": [
+            "pm.test('Alert deactivated successfully', function () {",
+            "    pm.expect(pm.response.code).to.equal(200);",
+            "    pm.expect(pm.response.json()).to.have.property('status').that.equals('inactive');",
+            "    console.log('✅ Alert deactivated');",
+            "});"
+          ]
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/alerts/1/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "alerts",
+            "1",
+            ""
+          ]
+        }
+      },
+      "description": "Deactivate a price alert by ID (ownership verified)"
+    },
+    {
+      "name": "8. Setup Admin User",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\": \"admin\", \"password\": \"admin123\", \"email\": \"admin@example.com\"}"
+        },
+        "url": {
+          "raw": "{{base_url}}/auth/register/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "register",
+            ""
+          ]
+        }
+      },
+      "description": "Register admin user (then promote via Django shell with: User.objects.get(username='admin').profile.role = 'admin'; user.profile.save())"
+    },
+    {
+      "name": "9. Login Admin User",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "    var jsonData = pm.response.json();",
+              "    pm.environment.set('admin_token', jsonData.access);",
+              "    console.log('✅ Admin token saved');",
+              "}",
+              "",
+              "pm.test('Admin login successful', function () {",
+              "    pm.expect(pm.response.code).to.equal(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\": \"admin\", \"password\": \"admin123\"}"
+        },
+        "url": {
+          "raw": "{{base_url}}/auth/login/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "login",
+            ""
+          ]
+        }
+      },
+      "description": "Login as admin user (make sure user has admin role first)"
+    },
+    {
+      "name": "10. Admin Summary",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Admin summary retrieved', function () {",
+              "    pm.expect(pm.response.code).to.equal(200);",
+              "    pm.expect(pm.response.json()).to.have.property('total_alerts');",
+              "    pm.expect(pm.response.json()).to.have.property('active_alerts');",
+              "    pm.expect(pm.response.json()).to.have.property('triggered_alerts');",
+              "    pm.expect(pm.response.json()).to.have.property('total_notifications');",
+              "    console.log('✅ Admin summary: ' + JSON.stringify(pm.response.json(), null, 2));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/summary/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "admin",
+            "summary",
+            ""
+          ]
+        }
+      },
+      "description": "Get system-wide statistics (admin only)"
+    },
+    {
+      "name": "ERROR: Invalid Credentials",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Invalid credentials rejected with 401', function () {",
+              "    pm.expect(pm.response.code).to.equal(401);",
+              "    pm.expect(pm.response.json()).to.have.property('error').or.have.property('detail');",
+              "    console.log('✅ Invalid credentials properly rejected');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\": \"wronguser\", \"password\": \"wrongpass\"}"
+        },
+        "url": {
+          "raw": "{{base_url}}/auth/login/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "login",
+            ""
+          ]
+        }
+      },
+      "description": "Verify that invalid credentials return 401 error"
+    },
+    {
+      "name": "ERROR: Missing Required Fields",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Missing fields rejected with 400', function () {",
+              "    pm.expect(pm.response.code).to.equal(400);",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('destination').or.have.property('threshold_price');",
+              "    console.log('✅ Missing fields validation working');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"origin\": \"DEL\"}"
+        },
+        "url": {
+          "raw": "{{base_url}}/alerts/create/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "alerts",
+            "create",
+            ""
+          ]
+        }
+      },
+      "description": "Verify that missing required fields are rejected with validation errors"
+    },
+    {
+      "name": "ERROR: No Authentication Token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Unauthenticated request rejected with 401', function () {",
+              "    pm.expect(pm.response.code).to.equal(401);",
+              "    pm.expect(pm.response.json()).to.have.property('detail');",
+              "    console.log('✅ Unauthenticated access properly blocked');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/alerts/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "alerts",
+            ""
+          ]
+        }
+      },
+      "description": "Verify that protected endpoints reject requests without authentication tokens"
+    },
+    {
+      "name": "ERROR: Non-Existent Alert",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Non-existent alert returns 404', function () {",
+              "    pm.expect(pm.response.code).to.equal(404);",
+              "    pm.expect(pm.response.json()).to.have.property('error').or.have.property('detail');",
+              "    console.log('✅ Non-existent alert properly rejected');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/alerts/999/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "alerts",
+            "999",
+            ""
+          ]
+        }
+      },
+      "description": "Verify that accessing non-existent alerts returns 404 error"
+    }
+  ]
+}
